@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}新建任务{% endblock %}
+{% block content %}
+<section class="section-head">
+  <div>
+    <h1>新建任务</h1>
+    <p>创建一个内部任务，由可用执行端领取处理。</p>
+  </div>
+</section>
+
+<form class="form" method="post" action="/tasks">
+  <input type="hidden" name="token" value="{{ token }}">
+  <label>
+    任务标题
+    <input name="title" required maxlength="200" autocomplete="off">
+  </label>
+  <label>
+    任务提示词
+    <textarea name="prompt" required rows="10"></textarea>
+  </label>
+  <div class="form-grid">
+    <label>
+      优先级
+      <input name="priority" type="number" value="0">
+    </label>
+    <label>
+      最大尝试次数
+      <input name="max_attempts" type="number" min="1" value="3">
+    </label>
+  </div>
+  <label>
+    执行范围
+    <select name="execution_scope">
+      <option value="shared">共享执行端</option>
+      <option value="self_only">仅使用自己的执行端</option>
+      <option value="assigned">仅指定执行端用户</option>
+    </select>
+  </label>
+  <label>
+    指定执行端用户 ID
+    <input name="allowed_worker_user_ids" placeholder="例如：2, 5">
+  </label>
+  <div class="actions">
+    <button class="button primary" type="submit">创建</button>
+    <a class="button" href="/?token={{ token }}">取消</a>
+  </div>
+</form>
+{% endblock %}

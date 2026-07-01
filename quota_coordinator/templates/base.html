@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Codex 额度协调器{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/styles.css') }}">
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        {% if user["role"] in ["admin", "requester", "both"] %}
+          <a class="brand" href="/?token={{ token }}">Codex 额度协调器</a>
+        {% else %}
+          <a class="brand" href="/workers?token={{ token }}">Codex 额度协调器</a>
+        {% endif %}
+        <span class="user">{{ user["name"] }} / {{ user["role"]|role_label }}</span>
+      </div>
+      <nav>
+        {% if user["role"] in ["admin", "requester", "both"] %}
+          <a href="/?token={{ token }}">任务</a>
+          <a href="/tasks/new?token={{ token }}">新建任务</a>
+        {% endif %}
+        {% if user["role"] in ["admin", "worker", "both"] %}
+          <a href="/workers?token={{ token }}">执行端</a>
+        {% endif %}
+      </nav>
+    </header>
+    <main class="page">
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>

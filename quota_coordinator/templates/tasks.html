@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}任务看板{% endblock %}
+{% block content %}
+<section class="section-head">
+  <div>
+    <h1>任务看板</h1>
+    <p>共 {{ tasks|length }} 个任务{% if status %}，筛选：{{ status|status_label }}{% endif %}</p>
+  </div>
+  <a class="button primary" href="/tasks/new?token={{ token }}">新建任务</a>
+</section>
+
+<div class="filters">
+  <a class="{% if not status %}active{% endif %}" href="/?token={{ token }}">全部</a>
+  {% for item in statuses %}
+    <a class="{% if status == item %}active{% endif %}" href="/?token={{ token }}&status={{ item }}">{{ item|status_label }}</a>
+  {% endfor %}
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>标题</th>
+      <th>状态</th>
+      <th>执行范围</th>
+      <th>优先级</th>
+      <th>尝试次数</th>
+      <th>Token 用量</th>
+      <th>执行端</th>
+      <th>更新时间</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for task in tasks %}
+      <tr>
+        <td>{{ task["id"] }}</td>
+        <td><a href="/tasks/{{ task['id'] }}?token={{ token }}">{{ task["title"] }}</a></td>
+        <td><span class="status status-{{ task['status'] }}">{{ task["status"]|status_label }}</span></td>
+        <td>{{ task["execution_scope"]|scope_label }}</td>
+        <td>{{ task["priority"] }}</td>
+        <td>{{ task["attempts"] }} / {{ task["max_attempts"] }}</td>
+        <td>
+          {% if task["total_tokens"] %}
+            {{ task["total_tokens"] }} <span class="muted">{{ task["token_source"]|token_source_label }}</span>
+          {% else %}
+            <span class="muted">-</span>
+          {% endif %}
+        </td>
+        <td>{{ task["assigned_worker_id"] or "" }}</td>
+        <td>{{ task["updated_at"] }}</td>
+      </tr>
+    {% else %}
+      <tr>
+        <td colspan="9" class="empty">暂无任务。</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

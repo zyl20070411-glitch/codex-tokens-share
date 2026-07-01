@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}任务 {{ task["id"] }}{% endblock %}
+{% block content %}
+<section class="section-head">
+  <div>
+    <h1>{{ task["title"] }}</h1>
+    <p>任务 #{{ task["id"] }} · <span class="status status-{{ task['status'] }}">{{ task["status"]|status_label }}</span></p>
+  </div>
+  <a class="button" href="/?token={{ token }}">返回</a>
+</section>
+
+<section class="panel">
+  <dl class="meta">
+    <div><dt>优先级</dt><dd>{{ task["priority"] }}</dd></div>
+    <div><dt>执行范围</dt><dd>{{ task["execution_scope"]|scope_label }}</dd></div>
+    <div><dt>尝试次数</dt><dd>{{ task["attempts"] }} / {{ task["max_attempts"] }}</dd></div>
+    <div><dt>执行端</dt><dd>{{ task["assigned_worker_id"] or "未分配" }}</dd></div>
+    <div><dt>租约到期</dt><dd>{{ task["lease_expires_at"] or "" }}</dd></div>
+    <div><dt>创建时间</dt><dd>{{ task["created_at"] }}</dd></div>
+    <div><dt>更新时间</dt><dd>{{ task["updated_at"] }}</dd></div>
+  </dl>
+  <h2>提示词</h2>
+  <pre class="prompt">{{ task["prompt"] }}</pre>
+  <div class="actions">
+    {% if task["status"] not in ["completed", "failed", "cancelled"] %}
+      <form method="post" action="/tasks/{{ task['id'] }}/cancel">
+        <input type="hidden" name="token" value="{{ token }}">
+        <button class="button danger" type="submit">取消任务</button>
+      </form>
+    {% endif %}
+    {% if task["status"] in ["failed", "cancelled"] and task["attempts"] < task["max_attempts"] %}
+      <form method="post" action="/tasks/{{ task['id'] }}/retry">
+        <input type="hidden" name="token" value="{{ token }}">
+        <button class="button primary" type="submit">重试任务</button>
+      </form>
+    {% endif %}
+  </div>
+</section>
+
+<section class="panel">
+  <h2>执行记录</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>执行端</th>
+        <th>状态</th>
+        <th>退出码</th>
+        <th>Token 用量</th>
+        <th>开始时间</th>
+        <th>结束时间</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for run in runs %}
+        <tr>
+          <td>{{ run["id"] }}</td>
+          <td>{{ run["worker_name"] or run["worker_id"] }}</td>
+          <td>{{ run["status"]|status_label }}</td>
+          <td>{{ run["exit_code"] if run["exit_code"] is not none else "" }}</td>
+          <td>
+            {% if run["total_tokens"] %}
+              输入 {{ run["input_tokens"] or 0 }} /
+              输出 {{ run["output_tokens"] or 0 }} /
+              合计 {{ run["total_tokens"] }}
+              <span class="muted">{{ (run["token_source"] or "unknown")|token_source_label }}</span>
+            {% else %}
+              <span class="muted">-</span>
+            {% endif %}
+          </td>
+          <td>{{ run["started_at"] }}</td>
+          <td>{{ run["finished_at"] or "" }}</td>
+        </tr>
+        {% if run["stdout"] or run["stderr"] or run["error_message"] %}
+          <tr>
+            <td colspan="7">
+              {% if run["stdout"] %}<pre class="output">{{ run["stdout"] }}</pre>{% endif %}
+              {% if run["stderr"] %}<pre class="output error">{{ run["stderr"] }}</pre>{% endif %}
+              {% if run["error_message"] %}<pre class="output error">{{ run["error_message"] }}</pre>{% endif %}
+            </td>
+          </tr>
+        {% endif %}
+      {% else %}
+        <tr>
+          <td colspan="7" class="empty">暂无执行记录。</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

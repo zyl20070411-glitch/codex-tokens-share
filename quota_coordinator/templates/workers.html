@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}执行端{% endblock %}
+{% block content %}
+<section class="section-head">
+  <div>
+    <h1>执行端</h1>
+    <p>共 {{ workers|length }} 个已注册执行端</p>
+  </div>
+</section>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>名称</th>
+      <th>状态</th>
+      <th>用户</th>
+      <th>当前任务</th>
+      <th>最近心跳</th>
+      <th>创建时间</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for worker in workers %}
+      <tr>
+        <td>{{ worker["id"] }}</td>
+        <td>{{ worker["name"] }}</td>
+        <td><span class="status status-{{ worker['status'] }}">{{ worker["status"]|status_label }}</span></td>
+        <td>{{ worker["user_name"] }} / {{ worker["user_role"]|role_label }}</td>
+        <td>
+          {% if worker["current_task_id"] %}
+            {% if user["role"] in ["admin", "both"] %}
+              <a href="/tasks/{{ worker['current_task_id'] }}?token={{ token }}">{{ worker["current_task_id"] }}</a>
+            {% else %}
+              {{ worker["current_task_id"] }}
+            {% endif %}
+          {% endif %}
+        </td>
+        <td>{{ worker["last_seen_at"] }}</td>
+        <td>{{ worker["created_at"] }}</td>
+      </tr>
+    {% else %}
+      <tr>
+        <td colspan="7" class="empty">暂无执行端。</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
