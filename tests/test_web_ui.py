@@ -376,3 +376,36 @@ def test_init_db_does_not_create_second_admin_token(tmp_path, capsys):
     assert "管理员已存在" in second_output
     assert "未创建新 token" in second_output
     assert len(admins) == 1
+
+
+def test_create_user_script_prints_token_and_persists_user(tmp_path, capsys, monkeypatch):
+    from scripts import create_user
+
+    db_path = tmp_path / "coordinator.sqlite3"
+
+    class TestSettings:
+        database_path = str(db_path)
+
+    create_user.Settings = TestSettings
+    monkeypatch.setattr(
+        "sys.argv",
+        ["create_user.py", "--name", "teammate", "--role", "both"],
+    )
+
+    create_user.main()
+    output = capsys.readouterr().out
+
+    conn = connect(str(db_path))
+    try:
+        user = conn.execute(
+            "select * from users where name = ?",
+            ("teammate",),
+        ).fetchone()
+    finally:
+        conn.close()
+
+    assert user is not None
+    assert user["role"] == "both"
+    assert "用户 ID:" in output
+    assert "角色: both" in output
+    assert "token:" in output
